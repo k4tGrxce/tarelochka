@@ -1,0 +1,22 @@
+# Node.js
+node_modules/
+package-lock.json
+yarn.lock
+
+# TypeScript / Build
+out/
+dist/
+*.tsbuildinfo
+
+# Roblox Studio
+*.rbxl*
+*.rbxm*
+*.rblx*
+
+# Flamework / Project
+flamework.build
+default.project.json
+*.toml
+
+# Logs
+*.log

@@ -1,0 +1,45 @@
+return table.freeze({
+	UFO = "UFO",
+	MainUFO = "MainUFO",
+	Workbench = "Workbench",
+	Scrapper = "Scrapper",
+
+	Turbine = "Turbine",
+	Weapon = "Weapon",
+	MuzzleSocket = "MuzzleSocket",
+
+	Entity = "Entity",
+	Enemy = "Enemy",
+	Passive = "Passive",
+
+	Tree = "Tree",
+	Water = "Water",
+	Sapling = "Sapling",
+	Character = "Character",
+	DroppedTool = "DroppedTool",
+	Sack = "Sack",
+	Mushroom = "Mushroom",
+	Currency = "Currency",
+
+	PropBlocker = "PropBlocker",
+	SaplingBlocker = "SaplingBlocker",
+
+	InLobby = "InLobby",
+	Stored = "Stored",
+	Welded = "Welded",
+	Dragged = "Dragged",
+	Magneted = "Magneted",
+
+	Placeable = "Placeable",
+	Eatable = "Eatable",
+	Cookable = "Cookable",
+	Magnetable = "Magnetable",
+	Storable = "Storable",
+	Scrappable = "Scrappable",
+	Choppable = "Choppable",
+	Draggable = "Draggable",
+	Flammable = "Flammable",
+	Catchable = "Catchable",
+	Rainbowable = "Rainbowable",
+	Highlightable = "Highlightable",
+})
