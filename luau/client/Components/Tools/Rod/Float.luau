@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local Logger = require(ReplicatedStorage.Shared.Packages.Logger)
 local Scope = require(ReplicatedStorage.Shared.Packages.Scope)
 local Signal = require(ReplicatedStorage.Shared.Packages.Signal)
+local Tags = require(ReplicatedStorage.Shared.Data.Tags)
 local Utils = require(ReplicatedStorage.Shared.Modules.Utils)
 
 local log = Logger.new(script.Name)
@@ -23,7 +24,36 @@ export type F = typeof(F) & {
 	Reeled: Signal.Signal<>,
 }
 
+local RAY_LENGTH = 8 -- насколько далеко вниз ищем
+local WATER_MAX_GAP = 1 -- макс зазор между низом блока и водой, чтобы считать "в воде"
+local COOLDOWN = 0.10 -- чтобы не стрелять событием слишком часто (опционально)
 local COLLISION_GROUP = "RodFloat"
+
+local FLOAT_RAY_PARAMS = RaycastParams.new()
+FLOAT_RAY_PARAMS.BruteForceAllSlow = true
+FLOAT_RAY_PARAMS.RespectCanCollide = true
+FLOAT_RAY_PARAMS.CollisionGroup = COLLISION_GROUP
+FLOAT_RAY_PARAMS.FilterType = Enum.RaycastFilterType.Exclude
+FLOAT_RAY_PARAMS.IgnoreWater = true
+
+--/ /-----------------------------------------------/ /--
+
+local function isTaggedWater(inst: Instance): boolean
+	local current = inst
+	for _ = 1, 4 do
+		if current:HasTag(Tags.Water) then
+			return true
+		end
+
+		current = current.Parent
+		if not current then
+			break
+		end
+	end
+	return false
+end
+
+--/ /-----------------------------------------------/ /--
 
 function F.new(inst: Instance): F
 	local self = setmetatable({}, F)
@@ -47,8 +77,46 @@ function F.onStart(self: F)
 	Utils.setCanCollide(self.instance, true, true)
 	Utils.setCollisionGroup(self.instance, COLLISION_GROUP, true)
 
-	self._scope:add(self.root.Touched:Connect(function(hitPart)
-		self.Touched:Fire(hitPart)
+	local isOverWater = false
+	local lastFire = 0
+
+	self._scope:add(RunService.Heartbeat:Connect(function()
+		if not self.instance or not self.instance.Parent then
+			return
+		end
+		if not self.instance:IsDescendantOf(workspace) then
+			return
+		end
+
+		FLOAT_RAY_PARAMS.FilterDescendantsInstances = { self.instance, self.instance.Parent }
+
+		local origin = self.root.Position
+		local direction = Vector3.new(0, -RAY_LENGTH, 0)
+
+		local result = workspace:Raycast(origin, direction, FLOAT_RAY_PARAMS)
+		local overWaterNow = false
+
+		if result and result.Instance and isTaggedWater(result.Instance) then
+			local bottomY = self.root.Position.Y - (self.root.Size.Y * 0.5)
+			local gap = bottomY - result.Position.Y
+
+			if gap >= 0 and gap <= WATER_MAX_GAP then
+				overWaterNow = true
+			end
+		end
+
+		-- enter water
+		if overWaterNow and not isOverWater then
+			isOverWater = true
+
+			local now = os.clock()
+			if now - lastFire >= COOLDOWN then
+				lastFire = now
+				self.Touched:Fire(result.Instance)
+			end
+		elseif (not overWaterNow) and isOverWater then
+			isOverWater = false
+		end
 	end))
 end
 
@@ -99,7 +167,6 @@ function F.reel(self: F, power: number)
 		local duration = distance / power -- power = скорость (чем больше, тем быстрее)
 
 		t += dt / duration
-
 		if t >= 1 then
 			self:_completeReel()
 

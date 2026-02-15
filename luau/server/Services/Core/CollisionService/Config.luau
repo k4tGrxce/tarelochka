@@ -35,7 +35,7 @@ return table.freeze({
 		{ "Default", "Magneted", true },
 		{ "Default", "RaycastFishing", true },
 		{ "Default", "RaycastPlacement", true },
-		{ "Default", "RodFloat", true },
+		{ "Default", "RodFloat", false },
 		{ "Default", "Selection", true },
 		{ "Default", "Terrain", true },
 		{ "Default", "Water", false },

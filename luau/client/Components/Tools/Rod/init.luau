@@ -98,6 +98,11 @@ function R.listenTouched(self: R)
 	end
 
 	self.touchConn = self.float.Touched:Connect(function(hitPart)
+		print(hitPart)
+		if hitPart:IsDescendantOf(self.instance) then
+			return
+		end
+
 		RodService:sendFloatCFrame(self.float:getCFrame())
 
 		if self.state == State.InMinigame and not hitPart:HasTag(Tags.Water) then
