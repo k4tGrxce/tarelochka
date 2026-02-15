@@ -44,25 +44,23 @@ end
 
 --/ /-----------------------------------------------/ /--
 
-function U.launchItem(item: Model, player: Player?)
-	if not item.PrimaryPart then
+function U.launchItem(item: Model, player: Player?, dir: Vector3?)
+	local root = item.PrimaryPart
+	if not root then
 		warn(`[{script.Name}] Missing primary part: {item.Name}`)
 		return
 	end
 
 	prepareToLaunch(item, player)
 
-	local char = player and player.Character
-	local launchVel: Vector3
-
-	if char and char.PrimaryPart then
-		local direction = (char.PrimaryPart.Position - item.PrimaryPart.Position).Unit
-		launchVel = computeLaunchVelocity(direction)
-	else
-		launchVel = Vector3.new(rand(LAUNCH_POWER_X_RANGE), rand(LAUNCH_POWER_Y_RANGE), 0)
+	local direction = dir
+	if not direction and player and player.Character and player.Character.PrimaryPart then
+		direction = (player.Character.PrimaryPart.Position - root.Position).Unit
 	end
 
-	item.PrimaryPart.AssemblyLinearVelocity = launchVel
+	local baseLaunchVel = Vector3.new(rand(LAUNCH_POWER_X_RANGE), rand(LAUNCH_POWER_Y_RANGE), 0)
+	local launchVel = direction and computeLaunchVelocity(direction) or baseLaunchVel
+	root.AssemblyLinearVelocity = launchVel
 end
 
 return table.freeze(U)

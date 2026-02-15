@@ -96,7 +96,8 @@ function AR._doCatch(self: AR)
 	local spawnCFrame = self.float:GetPivot()
 	for _ = 1, self._rodLevel do
 		local item = LootService:spawn(dropName, spawnCFrame)
-		FishingUtils.launchItem(item)
+		local dir = -self.instance:GetPivot().LookVector
+		FishingUtils.launchItem(item, nil, dir)
 	end
 end
 

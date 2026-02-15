@@ -60,6 +60,30 @@ export type EntityConfig = {
 	AI: AIConfig,
 }
 
+--/ /-----------------------------------------------/ /--
+
+local CANDIES_LOOT: LootConfig = {
+	BlueCandy_V1 = { Count = math.random(1, 2), Chance = 0.25 },
+	BlueCandy_V2 = { Count = math.random(1, 2), Chance = 0.25 },
+
+	GreenCandy_V1 = { Count = math.random(1, 2), Chance = 0.25 },
+	GreenCandy_V2 = { Count = math.random(1, 2), Chance = 0.25 },
+
+	OrangeCandy_V2 = { Count = math.random(1, 2), Chance = 0.25 },
+
+	PinkCandy_V2 = { Count = math.random(1, 2), Chance = 0.25 },
+
+	PurpleCandy_V1 = { Count = math.random(1, 2), Chance = 0.25 },
+	PurpleCandy_V2 = { Count = math.random(1, 2), Chance = 0.25 },
+
+	RedCandy_V1 = { Count = math.random(1, 2), Chance = 0.25 },
+
+	YellowCandy_V1 = { Count = math.random(1, 2), Chance = 0.25 },
+	YellowCandy_V2 = { Count = math.random(1, 2), Chance = 0.25 },
+}
+
+--/ /-----------------------------------------------/ /--
+
 local ZOMBIE_CONFIG: EntityConfig = {
 	Type = "Enemy",
 
@@ -72,6 +96,8 @@ local ZOMBIE_CONFIG: EntityConfig = {
 		PatrolSpeed = 10,
 		RunSpeed = 16,
 	},
+
+	Loot = CANDIES_LOOT,
 
 	Combat = {
 		AttackRange = 3,
@@ -97,6 +123,8 @@ local ZOMBIE_CONFIG: EntityConfig = {
 		TargetingInterval = 0.5,
 	},
 }
+
+--/ /-----------------------------------------------/ /--
 
 local EntityConfigs: { [string]: EntityConfig } = {
 	SimpleZombie = ZOMBIE_CONFIG,
@@ -163,9 +191,7 @@ local EntityConfigs: { [string]: EntityConfig } = {
 			RunSpeed = 20,
 		},
 
-		Loot = {
-			Marsel = { Count = math.random(1, 2) },
-		},
+		Loot = CANDIES_LOOT,
 
 		Flee = {
 			FleeDistance = 40,

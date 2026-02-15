@@ -53,6 +53,17 @@ function ES.onStart(self: ES)
 	end
 	self.run = true
 
+	if self.attributes.SpawnMode == "OnNight" then
+		self.enabled = TimeService:nowNight()
+
+		self:connect(TimeService.DayStarted:Connect(function()
+			self.enabled = false
+		end))
+		self:connect(TimeService.NightStarted:Connect(function()
+			self.enabled = true
+		end))
+	end
+
 	self.loopThread = task.spawn(function()
 		while self.run do
 			self:_cleanupDead()
@@ -68,17 +79,6 @@ function ES.onStart(self: ES)
 			end
 		end
 	end)
-
-	if self.attributes.SpawnMode == "OnNight" then
-		self.enabled = TimeService:nowNight()
-
-		self:connect(TimeService.DayStarted:Connect(function()
-			self.enabled = false
-		end))
-		self:connect(TimeService.NightStarted:Connect(function()
-			self.enabled = true
-		end))
-	end
 end
 
 --/ /-----------------------------------------------/ /--

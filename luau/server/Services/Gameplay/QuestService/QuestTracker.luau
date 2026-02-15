@@ -33,7 +33,8 @@ function QuestTracker.addProgress(_: QuestTracker, player: Player, target: strin
 
 	for pool, container in pairs(quests) do
 		if type(container) ~= "table" then
-			log:warn(`Not a table value ({type(container)}): {container}`)
+			quests[pool] = nil
+			log:warn(`Not a table value [{type(container)}]: "{container}" was CLEARED`)
 			continue
 		end
 

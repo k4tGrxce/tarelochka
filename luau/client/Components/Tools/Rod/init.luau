@@ -98,7 +98,6 @@ function R.listenTouched(self: R)
 	end
 
 	self.touchConn = self.float.Touched:Connect(function(hitPart)
-		print(hitPart)
 		if hitPart:IsDescendantOf(self.instance) then
 			return
 		end
