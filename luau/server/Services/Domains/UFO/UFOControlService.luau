@@ -4,6 +4,7 @@ local Logger = require(ReplicatedStorage.Shared.Packages.Logger)
 local Networker = require(ReplicatedStorage.Shared.Packages.Networker)
 local Service = require(ReplicatedStorage.Shared.Packages["@Grace"].Service)
 local UFOUtils = require(ReplicatedStorage.Shared.Utils.UFOUtils)
+local Utils = require(ReplicatedStorage.Shared.Modules.Utils)
 local t = require(ReplicatedStorage.Packages.t)
 
 local log = Logger.new(script.Name)
@@ -35,6 +36,10 @@ end
 
 --/ /-----------------------------------------------/ /--
 
+function UCS.getActiveModel(self: UCS, player: Player): Model?
+	return self.activeUFOs[player]
+end
+
 function UCS.getActiveData(self: UCS): { [Player]: ActiveUFOData }
 	local data: { [Player]: ActiveUFOData } = {}
 	for player, ufo in pairs(self.activeUFOs) do
@@ -59,10 +64,6 @@ function UCS.control(self: UCS, ufo: Model, player: Player)
 		return
 	end
 
-	-- if ufo.PrimaryPart then
-	-- 	ufo.PrimaryPart:SetNetworkOwner(player)
-	-- end
-
 	self.activeUFOs[player] = ufo
 	self.networker:fire(player, "_onEntered", ufo)
 end
@@ -70,10 +71,6 @@ end
 function UCS.release(self: UCS, ufo: Model)
 	for player, activeUFO in pairs(self.activeUFOs) do
 		if activeUFO == ufo then
-			-- if ufo.PrimaryPart then
-			-- 	ufo.PrimaryPart:SetNetworkOwner(nil)
-			-- end
-
 			self.activeUFOs[player] = nil
 			self.networker:fire(player, "_onExited", ufo)
 			break

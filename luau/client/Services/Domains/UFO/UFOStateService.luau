@@ -19,9 +19,7 @@ export type USS = typeof(USS) & {
 
 function USS.init(self: USS)
 	self.networker = Networker.Client.new(script.Name, self, {
-		{
-			Handler = self._updateState,
-		},
+		{ Handler = self._updateState },
 	})
 end
 

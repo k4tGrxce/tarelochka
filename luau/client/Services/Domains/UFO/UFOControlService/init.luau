@@ -12,6 +12,7 @@ local UFOCamera = require(script.UFOCamera)
 local UFOUtils = require(ReplicatedStorage.Shared.Utils.UFOUtils)
 
 local UCS = {}
+UCS._activeUFO = nil :: Model?
 
 type InputState = UFOUtils.InputState
 
@@ -39,12 +40,8 @@ end
 
 function UCS.init(self: UCS)
 	self.networker = Networker.Client.new(script.Name, self, {
-		{
-			Handler = self._onEntered,
-		},
-		{
-			Handler = self._onExited,
-		},
+		{ Handler = self._onEntered },
+		{ Handler = self._onExited },
 	})
 
 	self.input = InputState.create()
@@ -53,8 +50,15 @@ end
 
 --/ /-----------------------------------------------/ /--
 
+function UCS.getInput(self: UCS): InputState
+	return self.input
+end
+
+--/ /-----------------------------------------------/ /--
+
 function UCS._onEntered(self: UCS, ufo: Model)
 	ActiveUFOContext:set(ufo)
+
 	UFOCamera.set(ufo)
 	UFOActionBindings.bind({
 		Ascend = function(_, input)
@@ -76,16 +80,21 @@ function UCS._onEntered(self: UCS, ufo: Model)
 		end,
 	})
 
+	self._activeUFO = ufo
 	self.sender:send()
+
 	Signals.UFO.Entered:Fire(ufo)
 end
 
 function UCS._onExited(self: UCS, ufo: Model)
 	ActiveUFOContext:set(nil)
+
 	UFOCamera.reset()
 	UFOActionBindings.unbind()
 
+	self._activeUFO = nil
 	self.sender:stop()
+
 	Signals.UFO.Exited:Fire(ufo)
 end
 

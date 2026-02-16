@@ -4,7 +4,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local CraftReceipts = require(ReplicatedStorage.Shared.Configs.CraftReceipts)
 local PlacementService = require(ServerScriptService.Server.Services.Gameplay.PlacementService)
 local UFOConfigs = require(ReplicatedStorage.Shared.Configs.UFOConfigs)
-local UFOFuelAccessor = require(ServerScriptService.Server.Services.Domains.UFO.Accessors.UFOFuelAccessor)
+local UFOFuelAccessor = require(ReplicatedStorage.Shared.Services.Domains.UFO.Accessors.UFOFuelAccessor)
 local UFOUtils = require(ReplicatedStorage.Shared.Utils.UFOUtils)
 
 type ReceiptConfig = CraftReceipts.ReceiptConfig

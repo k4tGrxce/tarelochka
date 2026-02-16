@@ -22,7 +22,7 @@ export type ModifierConfig = {
 	Apply: (state: UFOState, data: UFOData, config: UFOConfig) -> number,
 }
 
-local AnimationModifiers: { [string]: ModifierConfig } = {
+local AttributeModifiers: { [string]: ModifierConfig } = {
 	TurbineActivity = {
 		AppliesTo = function(state)
 			return state.Gears["Turbine"] ~= nil
@@ -65,4 +65,4 @@ local AnimationModifiers: { [string]: ModifierConfig } = {
 	},
 }
 
-return table.freeze(AnimationModifiers)
+return table.freeze(AttributeModifiers)

@@ -24,7 +24,7 @@ export type TS = typeof(TS) & {
 	_clockTask: thread?,
 }
 
-local START_CLOCK_TIME = 16
+local START_CLOCK_TIME = 8
 local BASE_DAY_LENGTH = 200
 local BASE_NIGHT_LENGTH = 50
 

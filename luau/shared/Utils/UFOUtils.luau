@@ -16,6 +16,12 @@ export type GearState = {
 	GearId: string,
 }
 
+export type ActiveUFOData = {
+	Id: string,
+	Model: Model,
+	Input: InputState,
+}
+
 export type UFOState = {
 	Fuel: number,
 	Stamina: number,

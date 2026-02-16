@@ -1,3 +1,5 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PlayerName = require(ReplicatedStorage.Shared.UI.Billboards.PlayerName)
 local Utils = {}
 
 --/ /-----------------------------------------------/ /--
@@ -28,6 +30,13 @@ end
 
 --/ /-----------------------------------------------/ /--
 
+function Utils.waitPrimary(model: Model): BasePart
+	while not model.PrimaryPart do
+		model:GetPropertyChangedSignal("PrimaryPart"):Wait()
+	end
+	return model.PrimaryPart :: BasePart
+end
+
 function Utils.isHumanoidAlive(player: Player): boolean
 	local char = player.Character
 	if not char then
@@ -42,11 +51,7 @@ function Utils.isHumanoidAlive(player: Player): boolean
 	return hum.Health > 0
 end
 
-function Utils.extractBaseParts(
-	instance: Instance,
-	includePrimary: boolean?,
-	includeRoot: boolean?
-): { BasePart }
+function Utils.extractBaseParts(instance: Instance, includePrimary: boolean?, includeRoot: boolean?): { BasePart }
 	includePrimary = if includePrimary == nil then true else includePrimary
 	includeRoot = if includeRoot == nil then false else includeRoot
 
@@ -77,36 +82,21 @@ function Utils.extractBaseParts(
 	return result
 end
 
-function Utils.setCollisionGroup(
-	instance: Instance,
-	groupName: string,
-	includePrimary: boolean?,
-	includeRoot: boolean?
-)
+function Utils.setCollisionGroup(instance: Instance, groupName: string, includePrimary: boolean?, includeRoot: boolean?)
 	local parts = Utils.extractBaseParts(instance, includePrimary, includeRoot)
 	for _, part in ipairs(parts) do
 		part.CollisionGroup = groupName
 	end
 end
 
-function Utils.setCanCollide(
-	instance: Instance,
-	value: boolean,
-	includePrimary: boolean?,
-	includeRoot: boolean?
-)
+function Utils.setCanCollide(instance: Instance, value: boolean, includePrimary: boolean?, includeRoot: boolean?)
 	local parts = Utils.extractBaseParts(instance, includePrimary, includeRoot)
 	for _, part in ipairs(parts) do
 		part.CanCollide = value
 	end
 end
 
-function Utils.setAnchored(
-	instance: Instance,
-	value: boolean,
-	includePrimary: boolean?,
-	includeRoot: boolean?
-)
+function Utils.setAnchored(instance: Instance, value: boolean, includePrimary: boolean?, includeRoot: boolean?)
 	local parts = Utils.extractBaseParts(instance, includePrimary or true, includeRoot or true)
 	for _, part in ipairs(parts) do
 		part.Anchored = value
@@ -122,6 +112,18 @@ function Utils.setNetworkOwner(instance: Instance, owner: Player?)
 		end
 	elseif instance:IsA("BasePart") then
 		instance:SetNetworkOwner(owner)
+	end
+end
+
+function Utils.setFullNetworkOwner(instance: Instance, owner: Player?)
+	for _, inst in ipairs(instance:GetDescendants()) do
+		if inst:IsA("BasePart") then
+			if inst.Anchored then
+				warn(`[{script.Name}] Anchored part of "{instance.Name}": {inst:GetFullName()}`)
+			else
+				inst:SetNetworkOwner(owner)
+			end
+		end
 	end
 end
 
