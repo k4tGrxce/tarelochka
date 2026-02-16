@@ -19,10 +19,22 @@ local USE_ACTION_NAME = "Use"
 local USE_ACTION_KEYCODE = Enum.UserInputType.MouseButton1
 local USE_ACTION_GAMEPAD = Enum.KeyCode.ButtonA
 
+--/ /-----------------------------------------------/ /--
+
+local function waitPrimary(model: Model): BasePart
+	while not model.PrimaryPart do
+		model:GetPropertyChangedSignal("PrimaryPart"):Wait()
+	end
+	return model.PrimaryPart :: BasePart
+end
+
+--/ /-----------------------------------------------/ /--
+
 function BTC.constructor(self: BaseToolComponent<{}>, inst: Instance): BaseToolComponent<{}>
 	BaseComponent.constructor(self, inst)
 	self._actionsBinded = false
-	self.root = self.instance.PrimaryPart :: BasePart
+
+	self.root = waitPrimary(self.instance)
 
 	local toolType = self.instance:GetAttribute("Type")
 	self:attach(Observers.observeLocalCharacter(function(character)

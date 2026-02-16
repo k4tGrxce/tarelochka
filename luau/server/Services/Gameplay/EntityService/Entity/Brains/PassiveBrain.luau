@@ -1,7 +1,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 
-local AIMode = require(ServerScriptService.Server.Components.Entities.Entity.AIMode)
+local AIMode = require(script.Parent.Parent.AIMode)
 local EntityConfigs = require(ReplicatedStorage.Shared.Configs.EntityConfigs)
 
 local PB = {}
@@ -56,7 +55,7 @@ function PB.bindDamage(self: PassiveBrain, entity)
 	end
 	self.lastHealth = entity.humanoid.Health
 
-	entity:connect(entity.humanoid.HealthChanged:Connect(function(newHealth)
+	entity.scope:add(entity.humanoid.HealthChanged:Connect(function(newHealth)
 		if self.lastHealth ~= nil and newHealth < self.lastHealth then
 			self.fleeing = true
 			self.fleeUntil = tick() + (entity.config.FleeDuration or 2)

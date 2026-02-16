@@ -1,28 +1,31 @@
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local AIMode = require(script.AIMode)
-local BaseComponent = require(ReplicatedStorage.Shared.Packages["@Grace"].BaseComponent)
-local Component = require(ReplicatedStorage.Shared.Packages["@Grace"].Component)
-local ComponentUtils = require(ReplicatedStorage.Shared.Packages["@Grace"].ComponentUtils)
 local EnemyBrain = require(script.Brains.EnemyBrain)
 local EntityConfigs = require(ReplicatedStorage.Shared.Configs.EntityConfigs)
-local EntityService = require(ServerScriptService.Server.Services.Gameplay.EntityService)
 local EntityUtils = require(ReplicatedStorage.Shared.Utils.EntityUtils)
 local LocomotionPath = require(script.Systems.LocomotionPath)
+local Logger = require(ReplicatedStorage.Shared.Packages.Logger)
 local PassiveBrain = require(script.Brains.PassiveBrain)
 local PatrolRoute = require(script.Systems.PatrolRoute)
+local Scope = require(ReplicatedStorage.Shared.Packages.Scope)
 local Signals = require(ServerScriptService.Server.Data.Signals)
 local Tagger = require(ReplicatedStorage.Shared.Modules.Tagger)
 local Tags = require(ReplicatedStorage.Shared.Data.Tags)
 local Targeting = require(script.Systems.Targeting)
+local Templater = require(ReplicatedStorage.Shared.Packages.Templater)
 local Utils = require(ReplicatedStorage.Shared.Modules.Utils)
 
-local E = setmetatable({}, BaseComponent)
-E.__index = E
+local log = Logger.new(script.Name)
+local templater = Templater.new(ServerStorage.Assets.Entities, true)
 
-type Component<A, T> = ComponentUtils.Component<A, T>
+local entities = workspace.Game.Runtime.Entities
+
+local E = {}
+E.__index = E
 
 type EntityConfig = EntityConfigs.EntityConfig
 
@@ -30,9 +33,11 @@ type Brain = {
 	tick: (self: Brain, entity: E, dt: number) -> (),
 }
 
-export type E = typeof(E) & Component<{
-	Mode: string,
-}, Model> & {
+export type E = typeof(E) & {
+	scope: Scope.Scope,
+
+	instance: Model,
+	humanoid: Humanoid,
 	alive: boolean,
 	dead: boolean,
 	ai: {
@@ -86,11 +91,16 @@ end
 
 --/ /-----------------------------------------------/ /--
 
-function E.new(inst: Instance): E
-	local self = setmetatable({}, E) :: E
-	BaseComponent.constructor(self, inst)
-	EntityService:addEntity(self)
+function E.new(name: string, cframe: CFrame?): E
+	local model: Model = templater:clone(name)
+	if not model then
+		log:error(`Missing entity model: {name}`)
+	end
 
+	local self = setmetatable({}, E)
+	self.scope = Scope.new()
+
+	self.instance = model
 	self.alive = true
 	self.dead = false
 	self.ai = {
@@ -98,9 +108,14 @@ function E.new(inst: Instance): E
 	}
 	self.brain = getBrain(self.instance)
 
+	local config = EntityConfigs[name]
+	if not config then
+		log:error(`Unknown entity config: {name}`)
+	end
+
 	self.humanoid = findHumanoid(self.instance)
 	self.rootPart = findRootPart(self.instance)
-	self.config = EntityConfigs[self.instance.Name]
+	self.config = config
 	self.targeting = Targeting.new(function()
 		return self.rootPart.Position
 	end)
@@ -127,16 +142,24 @@ function E.new(inst: Instance): E
 		self.patrol = nil
 	end
 
+	if cframe then
+		model:PivotTo(cframe)
+	end
+	model.Parent = entities
+
 	return self
 end
 
-function E.onStart(self: E)
-	self:connect(self.humanoid.Died:Once(function()
+function E.configure(self: E)
+	self.humanoid.MaxHealth = self.config.Stats.Health
+	self.humanoid.Health = self.humanoid.MaxHealth
+	self.humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+
+	self.scope:add(self.humanoid.Died:Once(function()
 		self.alive = false
 		self.dead = true
-		EntityService:removeEntity(self)
 
-		if self.attributes.DeleteOnDied then
+		if self.instance:GetAttribute("DeleteOnDied") then
 			Debris:AddItem(self.instance, 2)
 		else
 			Tagger.addTags(self.instance, Tags.Draggable, Tags.Flammable)
@@ -151,6 +174,10 @@ end
 
 --/ /-----------------------------------------------/ /--
 
+function E.getModel(self: E): Model
+	return self.instance
+end
+
 function E.isAlive(self: E): boolean
 	return self.alive and not self.dead
 end
@@ -160,7 +187,7 @@ function E.setMode(self: E, newMode: string)
 		return
 	end
 	self.ai.Mode = newMode
-	self.attributes.Mode = newMode
+	self.instance:SetAttribute("Mode", newMode)
 end
 
 function E.applyIdle(self: E, _: number)
@@ -192,4 +219,4 @@ function E.tickAI(self: E, dt: number)
 	end
 end
 
-return Component(script.Name, E, { ancestorWhiteList = { workspace.Game } })
+return table.freeze(E) :: E

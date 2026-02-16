@@ -1,18 +1,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
-local ServerStorage = game:GetService("ServerStorage")
 
 local BaseComponent = require(ReplicatedStorage.Shared.Packages["@Grace"].BaseComponent)
 local Component = require(ReplicatedStorage.Shared.Packages["@Grace"].Component)
 local ComponentUtils = require(ReplicatedStorage.Shared.Packages["@Grace"].ComponentUtils)
+local EntityService = require(ServerScriptService.Server.Services.Gameplay.EntityService)
 local Logger = require(ReplicatedStorage.Shared.Packages.Logger)
-local Templater = require(ReplicatedStorage.Shared.Packages.Templater)
 local TimeService = require(ServerScriptService.Server.Services.Core.TimeService)
 
 local log = Logger.new(script.Name)
-local templater = Templater.new(ServerStorage.Assets.Entities, true)
-
-local entities = workspace.Game.Runtime.Entities
 
 local ES = setmetatable({}, BaseComponent)
 ES.__index = ES
@@ -105,7 +101,6 @@ function ES._cleanupDead(self: ES)
 		local hum = model:FindFirstChildOfClass("Humanoid")
 		if not model.Parent or not hum or hum.Health <= 0 then
 			active[model] = nil
-			self:onEntityRemoved(model)
 		end
 	end
 end
@@ -125,33 +120,20 @@ function ES._spawnEntity(self: ES): Model?
 		return nil
 	end
 
-	local template = templater:clone(name)
-	if not template then
-		return nil
+	local model = EntityService:spawnEntity(name, self._spawnCFrame)
+	if not model then
+		return
 	end
-
-	local model = template:Clone()
-	model:PivotTo(self._spawnCFrame)
-	model.Name = name
-	model.Parent = entities
 
 	local active = self.active
 	model.Destroying:Once(function()
 		if active[model] then
 			active[model] = nil
-			self:onEntityRemoved(model)
 		end
 	end)
 
 	active[model] = true
-	self:onEntitySpawned(model)
 	return model
 end
-
---/ /-----------------------------------------------/ /--
-
-function ES.onEntitySpawned(_: ES, _: Model) end
-
-function ES.onEntityRemoved(_: ES, _: Model) end
 
 return Component(script.Name, ES, { ancestorWhiteList = { workspace.Game } })

@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Entity = require(script.Entity)
 local EntityConfigs = require(ReplicatedStorage.Shared.Configs.EntityConfigs)
 local Interval = require(ReplicatedStorage.Shared.Modules.Interval)
 local LootService = require(ServerScriptService.Server.Services.Core.LootService)
@@ -10,13 +11,9 @@ local Service = require(ReplicatedStorage.Shared.Packages["@Grace"].Service)
 local Signals = require(ServerScriptService.Server.Data.Signals)
 
 local ES = {}
-ES._entities = {} :: { [Entity]: true }
+ES._entities = {} :: { [Entity]: Entity }
 
-type Entity = {
-	isAlive: (self: Entity) -> boolean,
-	tickAI: (self: Entity, step: number) -> (),
-	[any]: any,
-}
+type Entity = Entity.E
 
 export type ES = typeof(ES) & {
 	networker: Networker.Networker,
@@ -29,8 +26,8 @@ function ES.init(self: ES)
 end
 
 function ES.start(self: ES)
-	Signals.Entity.Attack:Connect(function(entity, character)
-		local config = EntityConfigs[entity.Name]
+	Signals.Entity.Attack:Connect(function(entityModel, character)
+		local config = EntityConfigs[entityModel.Name]
 		if not config or not config.Combat then
 			return
 		end
@@ -45,27 +42,31 @@ function ES.start(self: ES)
 		end
 	end)
 
-	Signals.Entity.Died:Connect(function(entity)
-		local config = EntityConfigs[entity.Name]
+	Signals.Entity.Died:Connect(function(entityModel)
+		local config = EntityConfigs[entityModel.Name]
 		if not config or not config.Loot then
 			return
 		end
 
-		local cframe = entity:GetPivot()
+		local cframe = entityModel:GetPivot()
 		for name, data in pairs(config.Loot) do
 			local chance = data.Chance
 			local count = data.Count or 1
 
 			if (not chance) or (math.random() <= chance) then
-				for _ = 1, count do
-					LootService:spawn(name, cframe)
-				end
+				task.defer(function()
+					for _ = 1, count do
+						LootService:spawn(name, cframe)
+					end
+				end)
 			end
 		end
+
+		self:removeEntity(entityModel)
 	end)
 
 	Interval.onHeartbeat(UPDATE_AI_INTERVAL, function()
-		for entity in pairs(self._entities) do
+		for _, entity in pairs(self._entities) do
 			if entity:isAlive() then
 				entity:tickAI(UPDATE_AI_INTERVAL)
 			end
@@ -75,12 +76,22 @@ end
 
 --/ /-----------------------------------------------/ /--
 
-function ES.addEntity(self: ES, entity: Entity)
-	self._entities[entity] = true
+function ES.spawnEntity(self: ES, name: string, cframe: CFrame?): Model
+	local entity = Entity.new(name, cframe)
+	entity:configure()
+
+	local model = entity:getModel()
+	self:addEntity(model, entity)
+
+	return model
 end
 
-function ES.removeEntity(self: ES, entity: Entity)
-	self._entities[entity] = nil
+function ES.addEntity(self: ES, model: Model, entity: Entity)
+	self._entities[model] = entity
+end
+
+function ES.removeEntity(self: ES, model: Model)
+	self._entities[model] = nil
 end
 
 return Service(script.Name, ES) :: ES

@@ -8,6 +8,7 @@ return table.freeze({
 	Weapon = "Weapon",
 	MuzzleSocket = "MuzzleSocket",
 
+	Boss = "Boss",
 	Entity = "Entity",
 	Enemy = "Enemy",
 	Passive = "Passive",

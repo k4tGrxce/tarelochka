@@ -46,7 +46,11 @@ function BaseBillboard.playerToHideFrom(self: BaseBillboard, player: Player?)
 	return self
 end
 
-function BaseBillboard.setStudsOffset(self: BaseBillboard, offset: Vector3)
+function BaseBillboard.setStudsOffset(self: BaseBillboard, offset: Vector3?)
+	if not offset then
+		return
+	end
+
 	self.gui.StudsOffset = offset
 	return self
 end

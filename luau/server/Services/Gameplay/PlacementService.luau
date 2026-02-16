@@ -78,6 +78,12 @@ local function setModelAnchored(model: Model, anchored: boolean)
 	end)
 end
 
+local function dropBlueprintModel(player: Player, model: Model)
+	local char = player.Character or player.CharacterAdded:Wait()
+	local dropCFrame = Math.getForwardCFrame(char)
+	LootService:drop(model, dropCFrame)
+end
+
 --/ /-----------------------------------------------/ /--
 
 function PS.init(self: PS)
@@ -94,6 +100,15 @@ function PS.start(self: PS)
 end
 
 --/ /-----------------------------------------------/ /--
+
+function PS.dropBlueprint(_: PS, player: Player, modelName: string)
+	local model: Model? = templater:clone(modelName)
+	if not model or not model:HasTag(Tags.Placeable) then
+		return
+	end
+
+	dropBlueprintModel(player, model)
+end
 
 function PS.startPlacement(self: PS, player: Player, modelName: string): boolean
 	if self._activePlacements[player] then
@@ -113,14 +128,7 @@ function PS.cancelPlacement(self: PS, player: Player)
 	end
 	self._activePlacements[player] = nil
 
-	local model: Model? = templater:clone(modelName)
-	if not model or not model:HasTag(Tags.Placeable) then
-		return
-	end
-
-	local char = player.Character or player.CharacterAdded:Wait()
-	local dropCFrame = Math.getForwardCFrame(char)
-	LootService:drop(model, dropCFrame)
+	self:dropBlueprint(player, modelName)
 end
 
 function PS.placeBuilding(self: PS, player: Player, cframe: CFrame): (boolean, string?)

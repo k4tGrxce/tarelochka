@@ -8,6 +8,8 @@ local cached: { [string]: Sound } = {}
 
 local Auditor = {}
 
+local DEFAULT_AMBIENT_NAME = "DayAmbient"
+
 --/ /-----------------------------------------------/ /--
 
 local function getSound(name: string): Sound?
@@ -47,10 +49,15 @@ end
 --/ /-----------------------------------------------/ /--
 
 function Auditor.play(name: string, volumeMultiplier: number?)
-	local sound = cloneSound(name)
+	local sound = cloneSound(name :: string)
+	if not sound then
+		return
+	end
+
 	sound.Volume = sound.Volume * (volumeMultiplier or 1)
 	sound.Parent = parent
 	sound:Play()
+
 	Debris:AddItem(sound, sound.TimeLength)
 end
 
@@ -71,8 +78,10 @@ end
 
 --/ /-----------------------------------------------/ /--
 
-function Auditor.playAmbient(name: string)
-	local sound = getSound(name)
+function Auditor.playAmbient(name: string?)
+	name = name or DEFAULT_AMBIENT_NAME
+
+	local sound = getSound(name :: string)
 	if not sound then
 		return
 	end

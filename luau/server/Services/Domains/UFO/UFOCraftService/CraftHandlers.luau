@@ -73,7 +73,7 @@ local CraftHandlers: { [string]: HandlerConfig } = {
 				error(`Missing "ModelName" in Placement action from "{data.ReceiptId}" receipt!`)
 			end
 
-			PlacementService:startPlacement(data.Player, data.Action.ModelName)
+			PlacementService:dropBlueprint(data.Player, data.Action.ModelName)
 		end,
 	},
 }

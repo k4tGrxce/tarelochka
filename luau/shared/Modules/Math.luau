@@ -29,6 +29,39 @@ function Math.randomScale(scaleVar: Vector2): number
 	return min + math.random() * (max - min)
 end
 
+function Math.randomPointOnCapCylinder(hitbox: BasePart, left: boolean?): (Vector3, Vector3)
+	left = left or true
+
+	-- Возвращает:
+	--   worldPos - точка приземления на круглой грани (-X)
+	--   worldNormal - нормаль этой грани (куда “смотрит” грань)
+
+	local size = hitbox.Size
+	local radius = math.min(size.Y, size.Z) * 0.5
+
+	local u = math.random()
+	local v = math.random()
+	local r = math.sqrt(u) * radius
+	local theta = 2 * math.pi * v
+
+	local localX: number
+	if left then
+		localX = -size.X * 0.5
+	else
+		localX = size.X * 0.5
+	end
+
+	local localY = r * math.cos(theta)
+	local localZ = r * math.sin(theta)
+
+	local localPoint = Vector3.new(localX, localY, localZ)
+	local worldPoint = hitbox.CFrame:PointToWorldSpace(localPoint)
+
+	-- нормаль левой грани в мире = -X локальный
+	local worldNormal = hitbox.CFrame:VectorToWorldSpace(Vector3.new(left and -1 or 1, 0, 0)).Unit
+	return worldPoint, worldNormal
+end
+
 --/ /-----------------------------------------------/ /--
 
 function Math.getCFrame(inst: Instance): CFrame

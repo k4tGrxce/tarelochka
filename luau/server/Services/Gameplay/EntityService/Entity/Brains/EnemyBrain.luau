@@ -39,8 +39,11 @@ function EB.tick(self: EnemyBrain, entity, dt: number)
 	end
 
 	-- 2) решить состояние по дистанции
+	local entityRoot = entity.rootPart
+	local source = entityRoot.Position - Vector3.new(0, entityRoot.Size.Y, 0)
+
 	local goal = pp.Position
-	local dist = (goal - entity.rootPart.Position).Magnitude
+	local dist = (goal - source).Magnitude
 
 	local combat = config.Combat or error(`Combat config is missing: {entity.instance.Name}`)
 	if dist <= combat.AttackRange then

@@ -19,6 +19,19 @@ export type LocomotionPath = typeof(LP) & {
 	moving: boolean,
 }
 
+--/ /-----------------------------------------------/ /--
+
+local function createDefaultPath(): Path
+	return PathfindingService:CreatePath({
+		AgentCanJump = true, -- FIX
+		-- AgentRadius = ...,
+		-- AgentHeight = ...,
+		-- AgentCanClimb = ...,
+	})
+end
+
+--/ /-----------------------------------------------/ /--
+
 function LP.new(humanoid: Humanoid, getPos: () -> Vector3)
 	return setmetatable({
 		humanoid = humanoid,
@@ -51,7 +64,7 @@ end
 
 function LP.compute(self: LocomotionPath, goal: Vector3)
 	local start = self.getPos()
-	local path = PathfindingService:CreatePath()
+	local path = createDefaultPath()
 	path:ComputeAsync(start, goal)
 
 	if path.Status ~= Enum.PathStatus.Success then
@@ -66,7 +79,7 @@ function LP.compute(self: LocomotionPath, goal: Vector3)
 	return true
 end
 
-function LP.update(self: LocomotionPath, dt, goal: Vector3)
+function LP.update(self: LocomotionPath, dt: number, goal: Vector3)
 	if not self.humanoid then
 		return
 	end
